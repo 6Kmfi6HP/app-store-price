@@ -1,158 +1,126 @@
 # App Store Price Tracker
-
-一个用于查询和比较不同地区 App Store 应用价格的 Spring Boot 应用。
+一个用于查询和比较不同地区 App Store 应用价格的 Spring Boot + React 应用。
 
 ## 项目简介
-
-App Store Price Tracker 是一个强大的工具，可以查询不同国家/地区 App Store 中应用的价格信息。支持多国货币查询，并提供价格比较功能。
+App Store Price Tracker 可以查询不同国家/地区 App Store 中应用的价格信息，支持多国货币查询、内购项目价格对比以及更现代的 React 前端交互体验。
 
 ## 功能特性
-
 - 查询指定应用在不同国家/地区的名称、开发者、价格信息
 - 支持多个国家/地区的价格查询（美国、中国、台湾、香港、日本、韩国、土耳其、尼日利亚、印度、巴基斯坦、巴西等）
 - 内购项目价格查询
-- 应用评分和描述信息
+- 全球比价视图与分地区详情视图
+- React Router 详情路由，支持页面刷新
+- 深色 / 浅色 / 跟随系统主题切换
 - 响应式设计，支持多终端访问
 - 数据缓存机制，提高查询效率
 - 支持 Docker 部署
 
 ## 技术栈
-
-### 核心技术
-- **编程语言**: Java 21
-- **框架**: SpringBoot 4
-- **构建工具**: Maven
-
-### 主要依赖
-- **Web 框架**: spring-boot-starter-web
-- **参数校验**: spring-boot-starter-validation
-- **代码简化**: Lombok
-- **工具库**:
-  - Hutool - 综合性工具库
-  - Guava - Google 核心工具库
-- **JSON 处理**: Fastjson2
-- **HTML 解析**:
-  - JsoupXpath - 基于 Jsoup 的 XPath 解析
-  - Jsoup - HTML 文档解析
+### 后端
+- Java 21
+- Spring Boot 4
+- Maven
 
 ### 前端
-- HTML5, CSS3, JavaScript
-- 响应式设计，支持多终端访问
-
-### 容器化
-- Docker
-- Docker Compose
+- React
+- Vite
+- React Router
+- Axios
+- CSS（自定义 iOS 风格界面）
 
 ## 安装与部署
-
 ### Docker 部署（推荐）
-
 ```bash
 docker run -d -p 8080:8080 ghcr.io/hypooo/app-store-price:latest
 ```
 
 或使用 Docker Compose：
-
 ```bash
 docker compose up -d
 ```
 
 访问 `http://localhost:8080`
 
-### 本地运行
-
+### 本地开发
 1. 克隆项目
 ```bash
 git clone https://github.com/hypooo/app-store-price.git
 cd app-store-price
 ```
 
-2. 使用 Maven 构建项目
+2. 安装前端依赖
 ```bash
+cd frontend
+npm install
+```
+
+3. 启动后端（新终端）
+```bash
+cd ..
+mvn spring-boot:run
+```
+
+4. 启动前端开发服务器（再开一个终端）
+```bash
+cd frontend
+npm run dev
+```
+
+5. 打开前端页面
+- Vite 开发地址：`http://localhost:5173`
+- Spring Boot API：`http://localhost:8080/app/*`
+
+### 生产构建
+前端构建产物会直接输出到 Spring Boot 静态资源目录：
+```bash
+cd frontend
+npm run build
+```
+
+然后打包后端：
+```bash
+cd ..
 mvn clean package
 ```
 
-3. 运行应用
-```bash
-java -jar target/app-store-price-x.x.x.jar
-```
-
-4. 访问应用
-打开浏览器访问 `http://localhost:8080`
-
 ## API 接口
-
 ### 获取支持的地区列表
-- **接口**: `POST /app/getAreaList`
-- **请求体**: 无
-- **响应**: 支持的国家/地区列表
+- `POST /app/getAreaList`
+
+### 获取热门搜索词
+- `POST /app/getPopularSearchWordList`
 
 ### 搜索应用列表
-- **接口**: `POST /app/getAppList`
-- **请求体**:
-```json
-{
-  "appName": "应用名称",
-  "areaCode": "地区代码"
-}
-```
-- **响应**: 应用列表信息
+- `POST /app/getAppList`
 
 ### 获取应用详细信息
-- **接口**: `POST /app/getAppInfo`
-- **请求体**:
-```json
-{
-  "appId": "应用ID"
-}
-```
-- **响应**: 应用详细信息（包括各地区价格）
+- `POST /app/getAppInfo`
+
+### 获取应用比价信息
+- `POST /app/getAppInfoComparison`
 
 ## 项目结构
-
-```
+```text
 app-store-price/
+├── frontend/                         # React 前端工程（Vite 模板创建）
 ├── src/
-│   ├── main/
-│   │   ├── java/com/hypo/appstoreprice/
-│   │   │   ├── controller/      # 控制器层
-│   │   │   ├── service/         # 服务层
-│   │   │   ├── pojo/            # 数据传输对象
-│   │   │   │   ├── bean/        # 基础数据对象
-│   │   │   │   ├── enums/       # 枚举类
-│   │   │   │   ├── request/     # 请求对象
-│   │   │   │   └── response/    # 响应对象
-│   │   │   ├── common/          # 通用工具类
-│   │   │   ├── handler/         # 异常和结果处理器
-│   │   │   └── AppStorePriceApplication.java  # 应用启动类
-│   │   └── resources/
-│   │       ├── application.yml # 应用配置文件
-│   │       └── static/          # 静态资源
-├── Dockerfile                   # Docker 构建文件
-├── docker-compose.yml           # Docker Compose 配置
-├── pom.xml                      # Maven 依赖配置
-└── README.md                    # 项目说明文档
+│   └── main/
+│       ├── java/com/hypo/appstoreprice/
+│       │   ├── controller/
+│       │   ├── service/
+│       │   ├── pojo/
+│       │   ├── common/
+│       │   └── handler/
+│       └── resources/
+│           ├── application.yml
+│           └── static/              # React build 输出目录
+├── Dockerfile
+├── docker-compose.yml
+├── pom.xml
+└── README.md
 ```
-
-## 缓存机制
-
-应用使用 Hutool 缓存库实现数据缓存，有效减少对 App Store API 的重复请求：
-- 应用列表缓存：1天
-- 应用详情缓存：1天
-- 使用细粒度锁机制，避免缓存穿透和并发问题
 
 ## 注意事项
-
-1. 本应用依赖于 App Store 的公开 API 和网页解析，如果 Apple 修改其 API 或页面结构，可能需要相应更新解析逻辑。
-2. 请遵守 Apple 的服务条款，合理使用查询功能，避免过于频繁的请求。
+1. 本应用依赖 App Store 公开 API 和网页解析，如果 Apple 修改页面结构，可能需要更新解析逻辑。
+2. 请遵守 Apple 服务条款，合理使用查询功能，避免过于频繁的请求。
 3. 汇率数据使用实时转换，实际价格可能与 App Store 显示略有差异。
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=hypooo%2Fapp-store-price&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=hypooo/app-store-price&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=hypooo/app-store-price&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=hypooo/app-store-price&type=date&legend=top-left" />
- </picture>
-</a>
